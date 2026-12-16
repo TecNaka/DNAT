@@ -1,0 +1,7 @@
+# Windows: pydivert membawa WinDivert.dll + driver WinDivert64.sys.
+# Wheel terbaru membutuhkan Python 3.10+; pip akan memilih versi yang cocok.
+pydivert>=2.1.0; sys_platform == "win32"
+
+# WSL/Linux: tidak ada dependensi pip tambahan (memakai modul standar Python
+# dan iptables bawaan sistem). Pastikan iptables terpasang dan jalankan
+# program dengan sudo.
