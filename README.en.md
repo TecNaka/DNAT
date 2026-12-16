@@ -39,129 +39,114 @@ Linux/WSL).
 ## Folder structure
 
 ```text
-windivert_redirect/
+DNAT/
 ├── windivert_redirect.py   # main program (Windows + WSL/Linux)
 ├── README.md               # Indonesian documentation
 ├── README.en.md            # this English documentation
+├── .gitignore              # files excluded from Git
+├── .gitattributes          # line-ending rules
 ├── requirements.txt        # Windows dependency (pydivert)
 ├── run_windows.bat         # Windows launcher (requires Administrator)
 └── run_linux.sh            # WSL/Linux launcher (automatic sudo)
 ```
 
-All commands below assume you are **inside the `windivert_redirect/` folder**,
-unless the command is explicitly run from Windows PowerShell or from another
-machine.
+The downloaded folder name may differ, for example `DNAT/`, `DNAT-main/`, or a
+custom name you choose when cloning. The files inside are the same.
+
+All commands below assume you are **inside the project folder** (the folder
+containing `windivert_redirect.py`), unless the command is explicitly run from
+Windows PowerShell or from another machine.
 
 ---
 
-## 1. Download / getting the program
+## 1. Download from GitHub
 
-This project is **not installed from a package manager** and has no installer.
-"Downloading" here means copying the `windivert_redirect/` folder (or its ZIP
-archive) to the machine where you want to run it.
+Repository:
 
-### 1.1 From WSL to Windows
-
-The easiest way: from inside the project folder, run:
-
-```bash
-explorer.exe .
+```text
+https://github.com/TecNaka/DNAT.git
 ```
 
-That opens the project folder in Windows Explorer. Copy the folder to your
-Desktop or another location in Windows.
+### 1.1 Clone with Git (recommended)
 
-Alternatively, copy it from the terminal — run this from the project's parent
-folder:
+If Git is not installed on WSL/Linux:
 
 ```bash
-cp -r windivert_redirect /mnt/c/Users/<USER-WINDOWS>/Desktop/
+sudo apt update
+sudo apt install -y git
 ```
 
-Replace `<USER-WINDOWS>` with your Windows username. If you forget it:
+Clone the repository:
 
 ```bash
-cmd.exe /c echo %USERPROFILE%
+git clone https://github.com/TecNaka/DNAT.git
+cd DNAT
 ```
 
-### 1.2 Creating a ZIP (optional, makes transfer easier)
-
-From the project's parent folder. If you are inside `windivert_redirect/`,
-run `cd ..` first, then:
+If you want to use a different folder name:
 
 ```bash
-zip -r windivert_redirect.zip windivert_redirect \
-    -x 'windivert_redirect/__pycache__/*' 'windivert_redirect/*.pyc'
-```
-
-The ZIP will be created next to the project folder. If `zip` is not installed:
-
-```bash
-sudo apt update && sudo apt install -y zip
-```
-
-If a ZIP is shipped with the project, it sits in the same parent folder as
-`windivert_redirect/`.
-
-### 1.3 Sending it to another Linux machine
-
-The easiest way: create the ZIP, then send it with `scp`:
-
-```bash
-scp windivert_redirect.zip user@<IP-LINUX>:~/
-```
-
-Then on the target Linux machine:
-
-```bash
-unzip windivert_redirect.zip
+git clone https://github.com/TecNaka/DNAT.git windivert_redirect
 cd windivert_redirect
+```
+
+Check the folder contents:
+
+```bash
+ls
+```
+
+You should see `windivert_redirect.py`, `README.md`, `README.en.md`,
+`requirements.txt`, `run_windows.bat`, `run_linux.sh`, `.gitignore`, and
+`.gitattributes`.
+
+On Windows without Git, use the ZIP method below or install Git for Windows
+from <https://git-scm.com/download/win>.
+
+### 1.2 Download ZIP (no Git)
+
+1. Open <https://github.com/TecNaka/DNAT>.
+2. Click the **Code** button → **Download ZIP**.
+3. Extract the ZIP file.
+4. Enter the extracted folder. It is usually named `DNAT-main/`:
+
+   ```bash
+   cd DNAT-main
+   ```
+
+   The name may differ depending on the branch; use the actual extracted name.
+
+If `unzip` is not installed on Linux/WSL:
+
+```bash
+sudo apt update && sudo apt install -y unzip
+```
+
+### 1.3 Update to the latest version (clone only)
+
+```bash
+cd DNAT
+git pull
+```
+
+If you used a different folder name, adjust the `cd` command.
+
+### 1.4 If the target machine cannot access GitHub
+
+Download the ZIP on another machine, then copy it to the target via `scp`,
+USB, or another medium:
+
+```bash
+scp DNAT-main.zip user@<IP-LINUX>:~/
+```
+
+Then on the target machine:
+
+```bash
+unzip DNAT-main.zip
+cd DNAT-main
 chmod +x run_linux.sh
 ```
-
-You can also send the folder directly:
-
-```bash
-scp -r windivert_redirect user@<IP-LINUX>:~/
-```
-
-or use `rsync`:
-
-```bash
-rsync -av windivert_redirect/ user@<IP-LINUX>:~/windivert_redirect/
-```
-
-### 1.4 If you received a ZIP
-
-**Windows:**
-
-1. Right-click `windivert_redirect.zip`.
-2. Choose **Extract All...**.
-3. Open the extracted folder.
-
-**Linux/WSL:**
-
-```bash
-unzip windivert_redirect.zip
-cd windivert_redirect
-chmod +x run_linux.sh
-```
-
-If `unzip` is not installed:
-
-```bash
-sudo apt update && sudo apt install -y unzip   # Debian/Ubuntu
-```
-
-### 1.5 If the project is shared as a Git repository
-
-```bash
-git clone <REPOSITORY-URL>
-cd windivert_redirect
-```
-
-Replace `<REPOSITORY-URL>` with the repository URL you were given. If you only
-received a folder/ZIP, you do not need this step.
 
 ---
 
@@ -184,8 +169,10 @@ received a folder/ZIP, you do not need this step.
 2. Enter the project folder:
 
    ```powershell
-   cd C:\path\to\windivert_redirect
+   cd C:\path\to\DNAT
    ```
+
+   If the ZIP was extracted as `DNAT-main`, adjust the `cd` command.
 
 3. Check Python:
 
@@ -352,7 +339,7 @@ Administrator privileges and prints an error if something is wrong.
 Or, from PowerShell/CMD already running as Administrator:
 
 ```powershell
-cd C:\path\to\windivert_redirect
+cd C:\path\to\DNAT
 python windivert_redirect.py --from-ip 192.168.0.2 --to-ip 8.8.8.8
 ```
 
@@ -377,7 +364,7 @@ Press **Ctrl+C** to stop.
 **Easiest method:**
 
 ```bash
-cd /path/to/windivert_redirect
+cd DNAT                    # or DNAT-main if you used the ZIP
 chmod +x run_linux.sh      # once, especially after extracting a ZIP
 ./run_linux.sh --from-ip 192.168.0.2 --to-ip 8.8.8.8
 ```

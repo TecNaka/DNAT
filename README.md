@@ -37,129 +37,114 @@ untuk mengujinya.**
 ## Struktur folder
 
 ```text
-windivert_redirect/
+DNAT/
 ├── windivert_redirect.py   # program utama (Windows + WSL/Linux)
 ├── README.md               # dokumentasi Bahasa Indonesia
 ├── README.en.md            # dokumentasi Bahasa Inggris
+├── .gitignore              # file yang tidak di-commit
+├── .gitattributes          # pengaturan line ending
 ├── requirements.txt        # dependensi Windows (pydivert)
 ├── run_windows.bat         # launcher Windows (butuh Administrator)
 └── run_linux.sh            # launcher WSL/Linux (sudo otomatis)
 ```
 
+Nama folder hasil download bisa berbeda, misalnya `DNAT/`, `DNAT-main/`, atau
+nama lain yang Anda pilih saat clone. Isi filenya tetap sama.
+
 Semua contoh perintah di bawah diasumsikan dijalankan **dari dalam folder
-`windivert_redirect/`**, kecuali perintah yang memang dijalankan dari Windows
-PowerShell atau dari komputer lain.
+project** (folder yang berisi `windivert_redirect.py`), kecuali perintah yang
+memang dijalankan dari Windows PowerShell atau dari komputer lain.
 
 ---
 
-## 1. Download / mendapatkan program
+## 1. Download dari GitHub
 
-Program ini **tidak diunduh dari package manager** dan tidak memiliki
-installer. Yang dimaksud "download" di sini adalah menyalin folder
-`windivert_redirect/` (atau arsip ZIP-nya) ke komputer yang akan dipakai.
+Repository:
 
-### 1.1 Dari WSL ke Windows
-
-Cara paling praktis: dari dalam folder project, jalankan:
-
-```bash
-explorer.exe .
+```text
+https://github.com/TecNaka/DNAT.git
 ```
 
-Perintah itu membuka folder project di Windows Explorer. Copy folder tersebut
-ke Desktop atau lokasi lain di Windows.
+### 1.1 Clone dengan Git (disarankan)
 
-Alternatif copy lewat terminal — dari folder induk project:
+Jika Git belum terpasang di WSL/Linux:
 
 ```bash
-cp -r windivert_redirect /mnt/c/Users/<USER-WINDOWS>/Desktop/
+sudo apt update
+sudo apt install -y git
 ```
 
-Ganti `<USER-WINDOWS>` dengan username Windows Anda. Jika lupa:
+Di Windows, gunakan Git for Windows dari
+<https://git-scm.com/download/win> atau pilih metode ZIP di bawah.
+
+Clone repository:
 
 ```bash
-cmd.exe /c echo %USERPROFILE%
+git clone https://github.com/TecNaka/DNAT.git
+cd DNAT
 ```
 
-### 1.2 Membuat ZIP (opsional, memudahkan transfer)
-
-Dari folder induk project. Jika masih berada di dalam folder
-`windivert_redirect/`, jalankan `cd ..` lebih dahulu, lalu:
+Jika ingin memakai nama folder lain:
 
 ```bash
-zip -r windivert_redirect.zip windivert_redirect \
-    -x 'windivert_redirect/__pycache__/*' 'windivert_redirect/*.pyc'
-```
-
-ZIP akan berada di folder induk yang sama dengan folder project. Jika `zip`
-belum terpasang:
-
-```bash
-sudo apt update && sudo apt install -y zip
-```
-
-Jika ZIP sudah disertakan bersama project, letaknya di folder induk yang sama
-dengan folder `windivert_redirect/`.
-
-### 1.3 Mengirim ke komputer Linux lain
-
-Cara paling mudah: buat ZIP, lalu kirim dengan `scp`:
-
-```bash
-scp windivert_redirect.zip user@<IP-LINUX>:~/
-```
-
-Kemudian di komputer Linux tujuan:
-
-```bash
-unzip windivert_redirect.zip
+git clone https://github.com/TecNaka/DNAT.git windivert_redirect
 cd windivert_redirect
+```
+
+Cek isi folder:
+
+```bash
+ls
+```
+
+Anda harus melihat `windivert_redirect.py`, `README.md`, `README.en.md`,
+`requirements.txt`, `run_windows.bat`, `run_linux.sh`, `.gitignore`, dan
+`.gitattributes`.
+
+### 1.2 Download ZIP (tanpa Git)
+
+1. Buka <https://github.com/TecNaka/DNAT>.
+2. Klik tombol **Code** → **Download ZIP**.
+3. Extract file ZIP.
+4. Masuk ke folder hasil ekstrak. Biasanya bernama `DNAT-main/`:
+
+   ```bash
+   cd DNAT-main
+   ```
+
+   Nama folder bisa berbeda tergantung branch; sesuaikan dengan hasil ekstrak.
+
+Jika `unzip` belum ada di Linux/WSL:
+
+```bash
+sudo apt update && sudo apt install -y unzip
+```
+
+### 1.3 Update ke versi terbaru (khusus hasil clone)
+
+```bash
+cd DNAT
+git pull
+```
+
+Jika Anda memakai nama folder lain, sesuaikan perintah `cd`.
+
+### 1.4 Jika komputer target tidak punya akses GitHub
+
+Unduh ZIP di komputer lain, lalu copy ke komputer target melalui `scp`, USB,
+atau media lain:
+
+```bash
+scp DNAT-main.zip user@<IP-LINUX>:~/
+```
+
+Kemudian di komputer target:
+
+```bash
+unzip DNAT-main.zip
+cd DNAT-main
 chmod +x run_linux.sh
 ```
-
-Bisa juga mengirim folder langsung:
-
-```bash
-scp -r windivert_redirect user@<IP-LINUX>:~/
-```
-
-atau memakai `rsync`:
-
-```bash
-rsync -av windivert_redirect/ user@<IP-LINUX>:~/windivert_redirect/
-```
-
-### 1.4 Jika menerima ZIP
-
-**Windows:**
-
-1. Klik kanan `windivert_redirect.zip`.
-2. Pilih **Extract All...**.
-3. Buka folder hasil ekstrak.
-
-**Linux/WSL:**
-
-```bash
-unzip windivert_redirect.zip
-cd windivert_redirect
-chmod +x run_linux.sh
-```
-
-Jika `unzip` belum ada:
-
-```bash
-sudo apt update && sudo apt install -y unzip   # Debian/Ubuntu
-```
-
-### 1.5 Jika project dibagikan sebagai repository Git
-
-```bash
-git clone <URL-REPOSITORY>
-cd windivert_redirect
-```
-
-Ganti `<URL-REPOSITORY>` dengan URL repository yang diberikan. Jika Anda hanya
-menerima folder/ZIP, langkah ini tidak perlu.
 
 ---
 
@@ -182,8 +167,10 @@ menerima folder/ZIP, langkah ini tidak perlu.
 2. Masuk ke folder project:
 
    ```powershell
-   cd C:\path\ke\windivert_redirect
+   cd C:\path\ke\DNAT
    ```
+
+   Jika hasil ekstrak ZIP bernama `DNAT-main`, sesuaikan perintah `cd`.
 
 3. Cek Python:
 
@@ -351,7 +338,7 @@ Administrator dan menampilkan pesan jika terjadi kesalahan.
 Atau dari PowerShell/CMD yang sudah dijalankan sebagai Administrator:
 
 ```powershell
-cd C:\path\ke\windivert_redirect
+cd C:\path\ke\DNAT
 python windivert_redirect.py --from-ip 192.168.0.2 --to-ip 8.8.8.8
 ```
 
@@ -376,7 +363,7 @@ Tekan **Ctrl+C** untuk berhenti.
 **Cara paling mudah:**
 
 ```bash
-cd /path/ke/windivert_redirect
+cd DNAT                    # atau DNAT-main jika dari ZIP
 chmod +x run_linux.sh      # cukup sekali, terutama setelah ekstrak ZIP
 ./run_linux.sh --from-ip 192.168.0.2 --to-ip 8.8.8.8
 ```
@@ -558,9 +545,9 @@ firewall permanen.
 python -m pip uninstall pydivert
 ```
 
-Lalu hapus folder `windivert_redirect`. Driver WinDivert dibawa oleh pydivert
-dan dimuat saat program dipakai; jika file driver masih terkunci, restart
-Windows sebelum menghapus folder.
+Lalu hapus folder project (`DNAT` atau folder hasil ekstrak). Driver WinDivert
+dibawa oleh pydivert dan dimuat saat program dipakai; jika file driver masih
+terkunci, restart Windows sebelum menghapus folder.
 
 **WSL/Linux:**
 
